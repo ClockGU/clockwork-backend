@@ -14,6 +14,7 @@ from api.env import settings
 from api.handlers import (
     PetitionHandler,
 )
+from api.pydantic_models import PetitionRead
 from api.websockets.managers import (
     WebsocketConnectionManager,
     get_clerk_connection_manager,
@@ -92,7 +93,7 @@ async def websocket_endpoint(
                 {
                     "type": "new_petition",
                     "data": [
-                        petition.dict(by_alias=True, exclude_none=True)
+                        PetitionRead.model_validate(petition).model_dump(mode="json")
                         for petition in petitions
                     ],
                 },
