@@ -22,7 +22,10 @@ class Petition(SQLModel, table=True):
     status: str = Field(default=PetitionStatus.APPROVER_ACTION, nullable=False)
 
     # Relationship to budget positions (one-to-many)
-    budget_positions: List["BudgetPosition"] = Relationship(back_populates="petition")
+    budget_positions: List["BudgetPosition"] = Relationship(
+        back_populates="petition",
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"},
+    )
 
     # optional fields
     time_exce_course: Optional[bool] = None
