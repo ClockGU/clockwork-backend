@@ -38,10 +38,17 @@ Create `/home/dokku/<app>/nginx.conf.d/protected.conf`:
 location /protected/ {
     internal;
     alias <UPLOADS_HOST_PATH>/;
+    add_header Access-Control-Allow-Origin $upstream_http_access_control_allow_origin always;
+    add_header Access-Control-Allow-Credentials $upstream_http_access_control_allow_credentials always;
 }
 ```
 
-Both the location and the alias end with `/`. dokku's default nginx template includes
+Both the location and the alias end with `/`. The internal redirect drops the CORS headers
+set by FastAPI's `CORSMiddleware`; the `add_header` lines copy them from the upstream
+response, otherwise browsers block cross-origin downloads.
+
+Each dokku app has its own `nginx.conf.d/` and storage mount: make sure you edit the file of
+the right app (staging vs. production) and that `<UPLOADS_HOST_PATH>` belongs to that app. dokku's default nginx template includes
 `nginx.conf.d/*.conf` inside the app's `server` block (verify against your dokku version).
 
 ## Checklist
