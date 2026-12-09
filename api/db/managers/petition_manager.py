@@ -95,19 +95,6 @@ class PetitionManager:
         return petition
 
     def delete_petition(self, petition: Petition) -> bool:
-        # Delete associated budget positions first (due to foreign key constraint)
-        budget_positions = (
-            self.db.execute(
-                select(BudgetPosition).where(BudgetPosition.petition_id == petition.id)
-            )
-            .scalars()
-            .all()
-        )
-
-        for budget_position in budget_positions:
-            self.db.delete(budget_position)
-
-        # Delete the petition
         self.db.delete(petition)
         self.db.commit()
         return True
