@@ -25,9 +25,12 @@ class BudgetPositionsHandler:
 
     def get_objects(self):
         if not self._object_instances:
-            raise RuntimeError(
-                "Calling get_object() is not allowed when no existing objects was provided at initialization."
-            )
+            try:
+                return self._petition.budget_positions
+            except AttributeError:
+                raise RuntimeError(
+                    "Calling get_object() is not allowed when no existing objects or petition was provided at initialization."
+                )
         return self._object_instances
 
     def get_petition(self):
@@ -52,12 +55,7 @@ class BudgetPositionsHandler:
         Explicitly create a PetitionHandler instance from an existing Petition object.
         """
         self = cls(db, petition=petition)
-        budget_positions = self.manager.get_budget_positions_by_petition(petition)
-        self.__set_object_instances(budget_positions)
         return self
-
-    def __set_object_instances(self, value: list[BudgetPosition]):
-        self._object_instances = value
 
     def reset_approval_status(self):
         """
