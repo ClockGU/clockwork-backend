@@ -87,6 +87,8 @@ class PetitionManager:
             self.db.execute(
                 delete(BudgetPosition).where(BudgetPosition.petition_id == petition.id)
             )
+            # Drop the stale collection so add(petition) doesn't cascade to deleted instances
+            self.db.expire(petition, ["budget_positions"])
             # Create new budget positions
             self.db.add_all(
                 [

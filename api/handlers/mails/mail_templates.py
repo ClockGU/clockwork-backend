@@ -186,12 +186,12 @@ PETITION_UPDATED_SUBJECT = "[ClockWork] Antrag aktualisiert / Petition updated"
 
 # Placeholders: {approval_url}
 PETITION_UPDATED_APPROVER_BODY_DE = (
-    "Der Antrag (Id: {petition_id}) wurde aktualisiert.\n\n"
+    "Der Antrag (Id: {petition_id}), für den Sie als Kostenstellenverantwortliche*r eingetragen sind, wurde aktualisiert.\n\n"
     "Bitte überprüfen Sie die Änderungen und geben Sie Ihre Freigabe unter folgendem Link:\n"
     "{approval_url}\n"
 )
 PETITION_UPDATED_APPROVER_BODY_EN = (
-    "The petition (Id: {petition_id}) has been updated.\n\n"
+    "The petition (Id: {petition_id}), you are assigned to as budget approver, has been updated.\n\n"
     "Please review the changes and approve them at the following link:\n"
     "{approval_url}\n"
 )
