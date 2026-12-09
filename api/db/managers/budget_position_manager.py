@@ -33,12 +33,3 @@ class BudgetPositionManager:
         budget_positions = self.db.execute(statement).scalars().all()
 
         return all(bp.budget_position_approved for bp in budget_positions)
-
-    def get_budget_positions_by_petition(
-        self, petition: Petition
-    ) -> list[BudgetPosition]:
-        """Get all budget positions for a petition"""
-        statement = select(BudgetPosition).where(
-            BudgetPosition.petition_id == petition.id
-        )
-        return self.db.execute(statement).scalars().all()
