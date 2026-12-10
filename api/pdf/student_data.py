@@ -64,9 +64,9 @@ def create_student_data_pdf(employee: EmployeeRead) -> BytesIO:
                 safe_set_field("Geburtsdatum", dob.strftime("%d.%m.%Y"))
 
             # Marital Status
-            married = getattr(employee, "married", None)
-            if married is not None:
-                safe_set_field("Familienstand", "verheiratet" if married else "ledig")
+            single = getattr(employee, "single", None)
+            if single is not None:
+                safe_set_field("Familienstand", "ledig" if single else "verheiratet")
 
             # Telephone - same value for Telefon and Mobil
             phone = getattr(employee, "telephone_number", None)
