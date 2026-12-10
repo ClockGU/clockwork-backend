@@ -17,8 +17,6 @@ def create_contract_pdf(employee: EmployeeRead, petition: PetitionRead) -> Bytes
         if af is None:
             af = pdf.make_indirect(Dictionary())
             pdf.Root.AcroForm = af
-        # Ask viewer to regenerate field appearances
-        af["/NeedAppearances"] = True
         # Provide a default appearance (font tag + size + black color)
         af["/DA"] = String("/Helv 11 Tf 0 g")
         form = Form(pdf, ExtendedAppearanceStreamGenerator)
@@ -39,6 +37,7 @@ def create_contract_pdf(employee: EmployeeRead, petition: PetitionRead) -> Bytes
         )
         form[consts.DEBIT_WORKTIME_FIELD].value = f"{petition.minutes // 60}"
         form[consts.SIGNITURE_DATE_FIELD].value = today.strftime("%d.%m.%Y")
+        pdf.flatten_annotations()
         pdf.save(buffer)
     buffer.seek(0)
     return buffer
