@@ -30,7 +30,7 @@ def create_contract_pdf(employee: EmployeeRead, petition: PetitionRead) -> Bytes
         form[consts.BIRTHDAY_FIELD].value = (
             f"{employee.date_of_birth.strftime('%d.%m.%Y')}"
         )
-        form[consts.ADDRESS_FIELD].value = f"{employee.address},{employee.postal_code}"
+        form[consts.ADDRESS_FIELD].value = f"{employee.address}, {employee.postal_code} {employee.city}"
         form[consts.CONTRACT_START_FIELD].value = (
             f"{petition.start_date.strftime('%d.%m.%Y')}"
         )

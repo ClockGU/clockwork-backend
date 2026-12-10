@@ -44,7 +44,6 @@ def create_student_data_pdf(employee: EmployeeRead) -> BytesIO:
                 "Geburtsort": "city_of_birth",
                 "Krankenkasse": "health_insurance",
                 "Staatsangehörigkeit": "nationality",
-                "PLZ_Wohnort": "postal_code",
                 "Adresse": "address",
                 "Email": "user_email",
                 "Name der Bank": "bank_name",
@@ -67,6 +66,13 @@ def create_student_data_pdf(employee: EmployeeRead) -> BytesIO:
             single = getattr(employee, "single", None)
             if single is not None:
                 safe_set_field("Familienstand", "ledig" if single else "verheiratet")
+
+            # Postal code + city of residence
+            postal_code = getattr(employee, "postal_code")
+            city = getattr(employee, "city")
+            plz_wohnort = " ".join([postal_code, city])
+            if plz_wohnort:
+                safe_set_field("PLZ_Wohnort", plz_wohnort)
 
             # Telephone - same value for Telefon and Mobil
             phone = getattr(employee, "telephone_number", None)
