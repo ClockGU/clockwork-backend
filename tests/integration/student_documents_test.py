@@ -201,7 +201,7 @@ def other_student_documents(db_session):
         city_of_birth="Frankfurt",
         address="Test Street 2",
         postal_code="60323",
-        married=False,
+        single=True,
         nationality="DE",
         telephone_number="0123456789",
         health_insurance="TK",
