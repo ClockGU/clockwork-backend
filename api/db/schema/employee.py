@@ -35,6 +35,7 @@ class Employee(SQLModel, table=True):
     city_of_birth: Optional[str] = None
     address: Optional[str] = None
     postal_code: Optional[str] = None
+    city: Optional[str] = None
     single: Optional[bool] = None
     nationality: Optional[str] = None
     telephone_number: Optional[str] = None
