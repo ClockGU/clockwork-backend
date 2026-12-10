@@ -18,6 +18,7 @@ class EmployeeValidate(BaseModel):
     city_of_birth: str
     address: str
     postal_code: str
+    city: str
     single: bool
     nationality: str
     telephone_number: str
@@ -50,6 +51,7 @@ class EmployeeUpdate(BaseModel):
     city_of_birth: Optional[str] = None
     address: Optional[str] = None
     postal_code: Optional[str] = None
+    city: Optional[str] = None
     single: Optional[bool] = None
     nationality: Optional[str] = None
     telephone_number: Optional[str] = None
@@ -73,6 +75,7 @@ class EmployeeRead(BaseModel):
     city_of_birth: Optional[str] = None
     address: Optional[str] = None
     postal_code: Optional[str] = None
+    city: Optional[str] = None
     single: Optional[bool] = None
     nationality: Optional[str] = None
     telephone_number: Optional[str] = None
