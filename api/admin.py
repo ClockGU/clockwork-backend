@@ -125,6 +125,8 @@ class BudgetPositionAdmin(ModelView, model=BudgetPosition):
         BudgetPosition.percentage,
     ]
 
+    form_excluded_columns = [BudgetPosition.petition]
+
 
 class StudentDocumentsAdmin(ModelView, model=StudentDocuments):
     name = "Student Document"

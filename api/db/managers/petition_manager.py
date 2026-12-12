@@ -2,7 +2,6 @@ from datetime import date
 from typing import List, Optional, Union
 from uuid import UUID
 
-from sqlalchemy import delete
 from sqlalchemy.orm import selectinload
 from sqlmodel import Session, select
 
@@ -83,22 +82,12 @@ class PetitionManager:
 
         # Handle budget positions update
         if budget_positions_data:
-            # Delete existing budget positions
-            self.db.execute(
-                delete(BudgetPosition).where(BudgetPosition.petition_id == petition.id)
-            )
-            # Drop the stale collection so add(petition) doesn't cascade to deleted instances
-            self.db.expire(petition, ["budget_positions"])
-            # Create new budget positions
-            self.db.add_all(
-                [
-                    BudgetPosition(
-                        petition_id=petition.id,
-                        **(budget_position | {"budget_position_approved": False}),
-                    )
-                    for budget_position in budget_positions_data
-                ]
-            )
+            petition.budget_positions = [
+                BudgetPosition(
+                    **(budget_position | {"budget_position_approved": False})
+                )
+                for budget_position in budget_positions_data
+            ]
 
         self.db.add(petition)
         self.db.commit()
@@ -106,19 +95,6 @@ class PetitionManager:
         return petition
 
     def delete_petition(self, petition: Petition) -> bool:
-        # Delete associated budget positions first (due to foreign key constraint)
-        budget_positions = (
-            self.db.execute(
-                select(BudgetPosition).where(BudgetPosition.petition_id == petition.id)
-            )
-            .scalars()
-            .all()
-        )
-
-        for budget_position in budget_positions:
-            self.db.delete(budget_position)
-
-        # Delete the petition
         self.db.delete(petition)
         self.db.commit()
         return True
