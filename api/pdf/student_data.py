@@ -9,7 +9,7 @@ from api.db.schema.employee import Gender
 from api.pydantic_models import EmployeeRead
 
 
-def create_student_data_pdf(employee: EmployeeRead) -> BytesIO:
+def create_student_data_pdf(employee: EmployeeRead, prev_employments: list) -> BytesIO:
     if not employee:
         raise ValueError("Employee data is missing")
 
@@ -128,6 +128,17 @@ def create_student_data_pdf(employee: EmployeeRead) -> BytesIO:
 
             # Fill signature current date
             safe_set_field("Frankfurt den", date.today().strftime("%d.%m.%Y"))
+            # Fill previousemployments
+            for i, prev_emp in enumerate(prev_employments):
+                safe_set_field(f"vonRow{i+1}", prev_emp.start.strftime("%d.%m.%Y"))
+                safe_set_field(f"bisRow{i+1}", prev_emp.end.strftime("%d.%m.%Y"))
+                safe_set_field(
+                    f"ArbeitgeberHochschule bitte Nachweise beifügen sofern vorhandenRow{i+1}",
+                    prev_emp.employer_name if prev_emp.employer_name else "GU"
+                )
+                # Known limitiation that the PDF template can only handle up to 4 previous employments.
+                if i == 3:
+                    break
 
             # Set NeedAppearances to True so PDF viewers regenerate the appearance streams
             if "/AcroForm" in pdf.Root:
@@ -137,7 +148,8 @@ def create_student_data_pdf(employee: EmployeeRead) -> BytesIO:
 
     except Exception as e:
         # Catch errors to prevent raw 500 crashes and provide meaningful context
-        raise ValueError(f"Error generating Student Data PDF: {str(e)}")
+        raise
+        # raise ValueError(f"Error generating Student Data PDF: {str(e)}")
 
     buffer.seek(0)
     return buffer

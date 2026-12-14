@@ -77,7 +77,7 @@ class EmployeeHandler:
             raise self.exc.update_failed("Employee", str(employee))
         return updated_employee
 
-    def get_student_data_pdf(self) -> BytesIO:
+    def get_student_data_pdf(self, prev_employments: list) -> BytesIO:
         """
         Generate and return student data PDF for a given petition ID.
         """
@@ -86,7 +86,7 @@ class EmployeeHandler:
         employee_read = EmployeeRead.model_validate(employee, from_attributes=True)
         # Generate PDF
         try:
-            pdf_buffer = create_student_data_pdf(employee_read)
+            pdf_buffer = create_student_data_pdf(employee_read, prev_employments)
             return pdf_buffer
         except Exception as e:
             raise self.exc.internal_error("generating student data PDF", e)
