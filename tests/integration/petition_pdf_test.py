@@ -4,7 +4,6 @@ from io import BytesIO
 
 import pikepdf
 import pytest
-from fpdf.table import Table
 
 from api.db.schema.budget_position import BudgetPosition
 
@@ -13,20 +12,6 @@ from api.db.schema.budget_position import BudgetPosition
 def petition(petition_student_action):
     petition_student_action.supervisor_mail = "supervisor@uni-frankfurt.de"
     return petition_student_action
-
-
-@pytest.fixture
-def printed_rows(monkeypatch):
-    """Record all table rows written into the PDF."""
-    printed = []
-    original_row = Table.row
-
-    def recording_row(self, cells=(), *args, **kwargs):
-        printed.append(tuple(cells))
-        return original_row(self, cells, *args, **kwargs)
-
-    monkeypatch.setattr(Table, "row", recording_row)
-    return printed
 
 
 @pytest.fixture

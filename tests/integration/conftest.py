@@ -10,6 +10,7 @@ import psycopg2
 import pytest
 from alembic import command
 from alembic.config import Config
+from fpdf.table import Table
 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
 from sqlalchemy import Engine, create_engine, make_url
 from sqlalchemy.orm import sessionmaker
@@ -304,3 +305,17 @@ def test_check_db(client):
     # Ensure the key 'database_time' exists in the response.
     assert "database_time" in data
     # Optionally, check that the value is not None or matches an expected format
+
+
+@pytest.fixture
+def printed_rows(monkeypatch):
+    """Record all table rows written into the PDF."""
+    printed = []
+    original_row = Table.row
+
+    def recording_row(self, cells=(), *args, **kwargs):
+        printed.append(tuple(cells))
+        return original_row(self, cells, *args, **kwargs)
+
+    monkeypatch.setattr(Table, "row", recording_row)
+    return printed
