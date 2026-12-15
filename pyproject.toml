@@ -17,7 +17,7 @@ alembic = "^1.14.1"
 sqlmodel = "^0.0.22"
 pytest = "^8.3.5"
 httpx = "^0.28.1"
-python-multipart = "^0.0.20"
+python-multipart = ">=0.0.20,<0.0.32"
 websockets = "^15.0.1"
 pydantic = {extras = ["email"], version = "^2.11.4"}
 pikepdf = "^10.18.4"
