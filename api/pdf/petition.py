@@ -1,26 +1,19 @@
-from datetime import date
 from io import BytesIO
 
-from fpdf import FPDF
 from fpdf.fonts import FontFace
 
+from api.pdf._layout import (
+    add_heading,
+    add_key_value_table,
+    format_date,
+    new_pdf,
+    printable,
+)
 from api.pydantic_models import PetitionRead
-
-FONT = "Helvetica"
-FONT_ENCODING = "windows-1252"  # what the built-in PDF fonts can display
-
-
-def _format_date(value: date) -> str:
-    return value.strftime("%d.%m.%Y")
 
 
 def _format_minutes(minutes: int) -> str:
     return f"{minutes // 60}:{minutes % 60:02d}"
-
-
-def _printable(text: str) -> str:
-    """Replace characters missing in the built-in fonts (e.g. "ł") by "?"."""
-    return text.encode(FONT_ENCODING, errors="replace").decode(FONT_ENCODING)
 
 
 def _exception_reason(course: bool | None, student: bool | None) -> str:
@@ -31,37 +24,16 @@ def _exception_reason(course: bool | None, student: bool | None) -> str:
     return "-"
 
 
-def _add_heading(pdf: FPDF, text: str) -> None:
-    pdf.ln(5)
-    pdf.set_font(FONT, style="B", size=11)
-    pdf.cell(text=text, new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(1)
-    pdf.set_font(FONT, size=9)
-
-
-def _add_key_value_table(pdf: FPDF, rows: list[tuple[str, str]]) -> None:
-    with pdf.table(
-        col_widths=(2, 3), text_align="LEFT", first_row_as_headings=False
-    ) as table:
-        for row in rows:
-            table.row([_printable(cell) for cell in row])
-
-
 def create_petition_pdf(petition: PetitionRead) -> BytesIO:
-    pdf = FPDF()
-    pdf.core_fonts_encoding = FONT_ENCODING
-    pdf.add_page()
+    pdf = new_pdf("Antragsdaten")
 
-    pdf.set_font(FONT, style="B", size=15)
-    pdf.cell(text="Antragsdaten", new_x="LMARGIN", new_y="NEXT")
-
-    _add_heading(pdf, "Allgemeine Angaben")
-    _add_key_value_table(
+    add_heading(pdf, "Allgemeine Angaben")
+    add_key_value_table(
         pdf,
         [
             ("Antrags-ID", str(petition.id)),
-            ("Vertragsbeginn", _format_date(petition.start_date)),
-            ("Vertragsende", _format_date(petition.end_date)),
+            ("Vertragsbeginn", format_date(petition.start_date)),
+            ("Vertragsende", format_date(petition.end_date)),
             ("Vertragsumfang (h/Monat)", _format_minutes(petition.minutes)),
             ("Organisationseinheit", petition.org_unit),
             ("EOS-Nummer", petition.eos_number),
@@ -71,7 +43,7 @@ def create_petition_pdf(petition: PetitionRead) -> BytesIO:
         ],
     )
 
-    _add_heading(pdf, "Kostenstellen")
+    add_heading(pdf, "Kostenstellen")
     with pdf.table(
         col_widths=(4, 2, 5, 2),
         text_align="LEFT",
@@ -81,7 +53,7 @@ def create_petition_pdf(petition: PetitionRead) -> BytesIO:
         for position in petition.budget_positions:
             table.row(
                 (
-                    _printable(position.budget_position),
+                    printable(position.budget_position),
                     f"{position.percentage:g} %".replace(".", ","),
                     position.budget_approver,
                     "Ja" if position.budget_position_approved else "Nein",
@@ -89,8 +61,8 @@ def create_petition_pdf(petition: PetitionRead) -> BytesIO:
             )
 
     if petition.time_exce_name:
-        _add_heading(pdf, "Ausnahme Mindestumfang")
-        _add_key_value_table(
+        add_heading(pdf, "Ausnahme Mindestumfang")
+        add_key_value_table(
             pdf,
             [
                 (
@@ -109,8 +81,8 @@ def create_petition_pdf(petition: PetitionRead) -> BytesIO:
 
     if petition.duration_exce_name:
         start, end = petition.duration_exce_start, petition.duration_exce_end
-        _add_heading(pdf, "Ausnahme Mindestvertragslaufzeit")
-        _add_key_value_table(
+        add_heading(pdf, "Ausnahme Mindestvertragslaufzeit")
+        add_key_value_table(
             pdf,
             [
                 (
@@ -120,8 +92,8 @@ def create_petition_pdf(petition: PetitionRead) -> BytesIO:
                     ),
                 ),
                 ("Beschreibung", petition.duration_exce_name),
-                ("Startdatum der Abweichung", _format_date(start) if start else "-"),
-                ("Enddatum der Abweichung", _format_date(end) if end else "-"),
+                ("Startdatum der Abweichung", format_date(start) if start else "-"),
+                ("Enddatum der Abweichung", format_date(end) if end else "-"),
             ],
         )
 
