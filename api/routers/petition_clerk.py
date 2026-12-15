@@ -96,3 +96,18 @@ async def get_student_data_pdf(
         media_type="application/pdf",
         headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
+
+
+@router.get("/clerk/petitions/{petition_id}/petition-pdf")
+async def get_petition_pdf(
+    user=Depends(get_current_clerk),
+    handler: PetitionHandler = Depends(get_petition_handler),
+):
+    pdf_buffer = handler.get_petition_pdf()
+    filename = f"Antrag_{handler.get_object().id}.pdf"
+
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
