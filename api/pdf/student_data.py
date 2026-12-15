@@ -148,8 +148,7 @@ def create_student_data_pdf(employee: EmployeeRead, prev_employments: list) -> B
 
     except Exception as e:
         # Catch errors to prevent raw 500 crashes and provide meaningful context
-        raise
-        # raise ValueError(f"Error generating Student Data PDF: {str(e)}")
+        raise ValueError(f"Error generating Student Data PDF: {str(e)}")
 
     buffer.seek(0)
     return buffer
