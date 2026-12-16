@@ -44,6 +44,7 @@ EXPECTED_PERMISSIONS = {
     "/clerk/petitions/{petition_id}": {"DELETE": "CLERK", "PATCH": "CLERK"},
     "/clerk/petitions/{petition_id}/request-revision": {"PATCH": "CLERK"},
     "/clerk/petitions/{petition_id}/student-data-pdf": {"GET": "CLERK"},
+    "/clerk/petitions/{petition_id}/petition-pdf": {"GET": "CLERK"},
     "/students/petitions": {"GET": "STUDENT"},
     "/students/petitions/{petition_id}/student-action": {"PATCH": "STUDENT"},
     "/students/petitions/{petition_id}/request-revision": {"PATCH": "STUDENT"},

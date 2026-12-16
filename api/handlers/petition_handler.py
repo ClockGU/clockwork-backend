@@ -1,5 +1,6 @@
 import warnings
 from datetime import date
+from io import BytesIO
 from typing import List, Optional, Self
 from uuid import UUID
 
@@ -15,6 +16,7 @@ from api.handlers.budget_position_handler import BudgetPositionsHandler
 from api.handlers.exception_handler import ExceptionHandler
 from api.handlers.mails.email_handler import EmailHandler
 from api.pdf.contract import create_contract_pdf
+from api.pdf.petition import create_petition_pdf
 from api.pydantic_models import EmployeeRead, PetitionCreate, PetitionRead
 from api.pydantic_models.employee import EmployeeValidate
 from api.pydantic_models.petition_update import (
@@ -272,6 +274,16 @@ class PetitionHandler:
         )
 
         return petition
+
+    def get_petition_pdf(self) -> BytesIO:
+        """
+        Generate a PDF listing the core data of the petition.
+        """
+        petition_read = PetitionRead.model_validate(self.get_object())
+        try:
+            return create_petition_pdf(petition_read)
+        except Exception as e:
+            raise self.exc.internal_error("generating petition PDF", e)
 
     def request_revision_from_student(
         self, petition: Petition, message: str, subject: Optional[str] = None
